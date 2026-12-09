@@ -8,6 +8,7 @@ from sqlalchemy.orm import Session
 from .database import get_db
 from .inventaris import router as inventaris
 from .models import Matkul
+from .saran_kategori import router as saran_kategori
 
 
 class MatkulIn(BaseModel):
@@ -35,6 +36,7 @@ app.add_middleware(
     allow_headers=["*"],
 )
 app.include_router(inventaris)
+app.include_router(saran_kategori)
 
 
 @app.get("/matkul", response_model=list[MatkulOut])
