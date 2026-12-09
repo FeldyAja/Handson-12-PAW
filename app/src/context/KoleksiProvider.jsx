@@ -13,6 +13,15 @@ async function minta(path, opsi) {
   return res.status === 204 ? null : res.json()
 }
 
+function mintaSaran(namaAlat, signal) {
+  return minta('/saran-kategori', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ nama_alat: namaAlat }),
+    signal,
+  })
+}
+
 export function KoleksiProvider({ children }) {
   const [data, setData] = useState([])
   const [daftarKategori, setDaftarKategori] = useState([])
@@ -66,7 +75,7 @@ export function KoleksiProvider({ children }) {
   }))
 
   return (
-    <KoleksiContext.Provider value={{ items, daftarKategori, loading, error, simpan, hapus }}>
+    <KoleksiContext.Provider value={{ items, daftarKategori, loading, error, simpan, hapus, mintaSaran }}>
       {children}
     </KoleksiContext.Provider>
   )

@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import useKoleksi from '../hooks/useKoleksi.js'
+import SaranKategori from '../components/SaranKategori.jsx'
 import './Tambah.css'
 
 export default function Tambah() {
@@ -18,6 +19,7 @@ export default function Tambah() {
 
 function FormItem({ item, daftarKategori, simpan }) {
   const navigate = useNavigate()
+  const { mintaSaran } = useKoleksi()
   const [form, setForm] = useState({
     judul: item?.judul ?? '',
     kategori_id: String(item?.kategori_id ?? daftarKategori[0].id),
@@ -78,6 +80,12 @@ function FormItem({ item, daftarKategori, simpan }) {
       <select id="kategori" name="kategori_id" value={form.kategori_id} onChange={ubah}>
         {daftarKategori.map((k) => <option key={k.id} value={k.id}>{k.nama}</option>)}
       </select>
+      <SaranKategori
+        key={form.judul.trim()}
+        namaAlat={form.judul.trim()}
+        mintaSaran={mintaSaran}
+        pilihKategori={(id) => setForm((lama) => ({ ...lama, kategori_id: String(id) }))}
+      />
 
       <label htmlFor="kodeAlat">Kode Alat</label>
       <input id="kodeAlat" name="kodeAlat" value={form.kodeAlat} onChange={ubah} />

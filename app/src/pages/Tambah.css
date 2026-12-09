@@ -36,6 +36,26 @@
   cursor: pointer;
 }
 
+.formulir button:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+.saran-kategori {
+  padding: 0.6rem 0.75rem;
+  border: 1px solid #c4c4c4;
+  border-radius: 6px;
+}
+
+.saran-kategori p {
+  margin: 0.5rem 0 0;
+}
+
+.formulir .saran-kategori button {
+  margin: 0 0.4rem 0 0;
+  padding: 0.4rem 0.8rem;
+}
+
 @media (max-width: 480px) {
   .formulir button {
     align-self: stretch;
