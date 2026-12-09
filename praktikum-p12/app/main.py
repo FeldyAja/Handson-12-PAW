@@ -6,6 +6,7 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from .database import get_db
+from .inventaris import router as inventaris
 from .models import Matkul
 
 
@@ -25,10 +26,15 @@ class MatkulOut(MatkulIn):
 app = FastAPI(title="API KRS dengan PostgreSQL")
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://localhost:3000"],
+    allow_origins=[
+        "http://localhost:3000",
+        "http://localhost:5173",
+        "http://127.0.0.1:5173",
+    ],
     allow_methods=["*"],
     allow_headers=["*"],
 )
+app.include_router(inventaris)
 
 
 @app.get("/matkul", response_model=list[MatkulOut])
