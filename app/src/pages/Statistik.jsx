@@ -3,7 +3,9 @@ import './Statistik.css'
 import '../components/X1.css'
 
 export default function Statistik() {
-  const { items } = useKoleksi()
+  const { items, loading, error } = useKoleksi()
+  if (loading) return <p>Memuat data...</p>
+  if (error) return <p role="alert">Gagal memuat: {error}</p>
   const perKategori = items.reduce((hitung, { kategori }) => ({ ...hitung, [kategori]: (hitung[kategori] ?? 0) + 1 }), {})
 
   return (

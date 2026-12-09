@@ -1,33 +1,72 @@
 import { useEffect, useState } from 'react'
 import { KoleksiContext } from './koleksiContext.js'
-import useLocalStorage from '../hooks/useLocalStorage.js'
+
+const API = import.meta.env.VITE_API_URL || 'http://127.0.0.1:8001'
+const KONDISI = { baik: 'Baik', perbaikan: 'Perlu Perbaikan', rusak: 'Rusak' }
+
+async function minta(path, opsi) {
+  const res = await fetch(`${API}${path}`, opsi)
+  if (!res.ok) {
+    const { detail } = await res.json().catch(() => ({}))
+    throw new Error(typeof detail === 'string' ? detail : `Permintaan gagal (HTTP ${res.status})`)
+  }
+  return res.status === 204 ? null : res.json()
+}
 
 export function KoleksiProvider({ children }) {
-  const [items, setItems] = useLocalStorage('uts-paw-koleksi', null)
-  const [loading, setLoading] = useState(items === null)
+  const [data, setData] = useState([])
+  const [daftarKategori, setDaftarKategori] = useState([])
+  const [loading, setLoading] = useState(true)
   const [error, setError] = useState(null)
 
   useEffect(() => {
-    if (items !== null) return
+    const pengendali = new AbortController()
+    const opsi = { signal: pengendali.signal }
+
     async function muat() {
       try {
-        const res = await fetch(`${import.meta.env.BASE_URL}data/koleksi.json`)
-        if (!res.ok) throw new Error(`Gagal memuat data (status ${res.status})`)
-        setItems(await res.json())
+        const [items, kategori] = await Promise.all([minta('/item', opsi), minta('/kategori', opsi)])
+        if (pengendali.signal.aborted) return
+        setData(items)
+        setDaftarKategori(kategori)
       } catch (err) {
-        setError(err.message)
+        if (!pengendali.signal.aborted) setError(err.message)
       } finally {
-        setLoading(false)
+        if (!pengendali.signal.aborted) setLoading(false)
       }
     }
     muat()
-  }, [items, setItems])
+    return () => pengendali.abort()
+  }, [])
 
-  const tambah = (item) => setItems((lama) => [...(lama ?? []), { ...item, id: String(Date.now()) }])
-  const hapus = (id) => setItems((lama) => (lama ?? {}).filter((item) => item.id !== id))
+  async function simpan(dataBaru, id) {
+    const mengubah = id != null
+    const item = await minta(mengubah ? `/item/${id}` : '/item', {
+      method: mengubah ? 'PUT' : 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(dataBaru),
+    })
+    setData((lama) => {
+      if (!mengubah) return [...lama, item]
+      return lama.map((i) => i.id === id ? item : i)
+    })
+  }
+
+  async function hapus(id) {
+    await minta(`/item/${id}`, { method: 'DELETE' })
+    setData((lama) => lama.filter((item) => item.id !== id))
+  }
+
+  const items = data.map((item) => ({
+    ...item,
+    kategori: daftarKategori.find((k) => k.id === item.kategori_id)?.nama,
+    kodeAlat: item.kode_alat,
+    kondisiNilai: item.kondisi,
+    kondisi: KONDISI[item.kondisi],
+  }))
 
   return (
-    <KoleksiContext.Provider value={{ items: items ?? [], loading, error, tambah, hapus }}>
+    <KoleksiContext.Provider value={{ items, daftarKategori, loading, error, simpan, hapus }}>
       {children}
     </KoleksiContext.Provider>
   )

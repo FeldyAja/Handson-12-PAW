@@ -17,6 +17,7 @@ export default function App() {
           <Route path="/" element={<Beranda />} />
           <Route path="/koleksi" element={<Koleksi />} />
           <Route path="/koleksi/:id" element={<Detail />} />
+          <Route path="/koleksi/:id/ubah" element={<Tambah />} />
           <Route path="/tambah" element={<Tambah />} />
           <Route path="/statistik" element={<Statistik />} />
           <Route path="/tentang" element={<Tentang />} />

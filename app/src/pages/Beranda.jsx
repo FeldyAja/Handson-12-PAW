@@ -4,7 +4,7 @@ import mahasiswa from '../../mahasiswa.json'
 import '../components/X1.css'
 
 export default function Beranda() {
-  const { items, loading } = useKoleksi()
+  const { items, loading, error } = useKoleksi()
   const jumlahKategori = new Set(items.map((item) => item.kategori)).size
 
   return (
@@ -13,6 +13,8 @@ export default function Beranda() {
       <p>Tema: {mahasiswa.tema}</p>
       {loading ? (
         <p>Memuat ringkasan...</p>
+      ) : error ? (
+        <p role="alert">Gagal memuat: {error}</p>
       ) : (
         <p>
           Ada {items.length} alat dalam {jumlahKategori} kategori.
