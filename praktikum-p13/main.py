@@ -1,3 +1,4 @@
+import asyncio
 import os
 from typing import Annotated, Literal
 
@@ -63,6 +64,9 @@ async def tanya_llm(sistem: str, isi: str) -> str:
 @app.post("/ringkas", response_model=Ringkasan)
 async def ringkas(data: TeksIn):
     if MODE == "tiruan":
+        jeda = float(os.getenv("LLM_DELAY_SECONDS", "0"))
+        if jeda > 0:
+            await asyncio.sleep(jeda)
         return Ringkasan(
             poin=["Ini contoh ringkasan.", "Mode tiruan belum merangkum isi teks."],
             kategori="lainnya",
